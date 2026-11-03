@@ -2,6 +2,7 @@ import express from "express";
 import connectDB from "./DB/connectionDB.js";
 import userRouter from "./modules/users/user.controller.js";
 import cors from "cors";
+import connectionRedis from "./DB/service/connection.redis.js";
 
 const app = express();
 const PORT = 3000;
@@ -12,6 +13,8 @@ app.use(cors());
   app.get("/", (req, res) => res.status(200).json({ message: "Hello, World!" }));
 
   await connectDB();
+  await connectionRedis();
+
   app.use("/user", userRouter);
 
   app.use("{/*demo}", (req, res, next) => {

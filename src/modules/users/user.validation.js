@@ -67,3 +67,12 @@ export const updatePasswordSchema = {
     newPassword: generalRules.password.required(),
   }).required()
 }
+
+
+
+export const confirmEmailSchema = {
+  body: Joi.object({
+    email: generalRules.email.required(),
+    otp: Joi.string().pattern(/^[0-9]{6}$/).required(),
+  }).required(),
+};

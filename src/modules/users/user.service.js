@@ -5,6 +5,9 @@ import usermodel from "../../DB/models/user.model.js";
 import jwt from "jsonwebtoken";
 import  {OAuth2Client} from  'google-auth-library';
 import { providerEnum } from "../../common/enum/user.enum.js";
+import { generate_otp } from "../../common/service/sendemail.js";
+import { deleteKey, getValue, keys, setValue } from "../../DB/service/redis_service.js";
+import { eventEmitter } from "../../common/utils/events.js";
 
 const client = new OAuth2Client();
 
@@ -20,6 +23,20 @@ export const signup = async (req, res, next) => {
  if (emailExist) {
     throw new Error("email already exist");
   }
+const otp = await generate_otp();
+const otphash = await Hash(otp, 12);
+await setValue({
+  key: `otp::${email}`,
+  value: otphash,
+  ttl: 60 * 2,
+})
+eventEmitter.emit("confirmEmail", async () => {
+await sendEmail({
+  to: email,
+  subject: "Confirm  email",
+  html: `<h1>otp:${otp}</h1>`
+})
+})
 
   const user = await dbsevice.create({
     model: usermodel,
@@ -87,31 +104,26 @@ export const getProfile = async (req, res, next) => {
  };
 
 
- export const logout = async (req, res, next) => {
+export const logout = async (req, res, next) => {
+  const { flag } = req.query;
 
-    req.user.changeCredentialAt = new Date()
+  if (flag === "all") {
+   
+    req.user.changeCredentialAt = new Date();
+    await req.user.save();
 
-    await req.user.save()
-
-    return res.status(200).json({ message: "Done" });
-};
- 
-
-
- export const uploadProfileImage = async (req, res, next) => {
-  if (!req.file) {
-    throw new Error("image is required", { cause: 400 });
+    await deleteKey(await keys(`revoke_token::${req.user._id}`))
+  } else {
+   
+    await setValue({
+      key: `revoke_token::${req.user._id}::${req.decoded.jti}`,
+      value: req.decoded.jti,
+      ttl: req.decoded.exp - Math.floor(Date.now() / 1000),
+    });
   }
 
-  const user = await dbsevice.findByIdAndUpdate({
-    model: usermodel,
-    id: req.user._id,
-    update: { profileImage: req.file.path },
-  });
-
-  return res.status(200).json({ message: "done", user });
- }
-
+  return res.status(200).json({ message: "done" });
+};
 
  export const refreshtoken = async (req, res, next) => {
 
@@ -203,4 +215,45 @@ export const updatePassword = async (req, res, next) => {
     await req.user.save()
 
     return res.status(201).json({ message: "Donne", user })
+};
+
+export const uploadProfileImage = async (req, res, next) => {
+  if (!req.file) {
+    throw new Error("image is required", { cause: 400 });
+  }
+
+  const user = await dbsevice.findByIdAndUpdate({
+    model: usermodel,
+    id: req.user._id,
+    update: { profileImage: req.file.path },
+  });
+
+  return res.status(200).json({ message: "done", user });
+};
+
+export const confirmEmail = async (req, res, next) => {
+  const { otp } = req.body;
+  const email = req.body.email.toLowerCase();
+
+  const otpValue = await getValue(`otp::${email}`);
+  if (!otpValue) {
+    throw new Error("otp expired", { cause: 400 });
+  }
+
+  if (!(await compare(otp, otpValue))) {
+    throw new Error("invalid otp", { cause: 400 });
+  }
+
+  const user = await dbsevice.findOneAndUpdate({
+    model: usermodel,
+    filter: { email, isConfirmed: false },
+    update: { isConfirmed: true },
+  });
+  if (!user) {
+    throw new Error("user not exist or already confirmed", { cause: 400 });
+  }
+
+  await deleteKey(`otp::${email}`);
+
+  return res.status(200).json({ message: "done" });
 };
