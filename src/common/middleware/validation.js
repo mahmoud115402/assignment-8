@@ -1,6 +1,3 @@
-
-
-
 export const Valiidation = (schema) => {
   return (req, res, next) => {
     const errResult = [];
@@ -29,4 +26,3 @@ export const Valiidation = (schema) => {
     next();
   };
 };
-  
