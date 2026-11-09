@@ -6,7 +6,7 @@ import { Localmulter } from "../../common/middleware/multer.js";
 import * as MV from "./message.validation.js";
 import { Multer_Enum } from "../../common/enum/multer.enum.js";
 
-const messageRouter = Router();
+const messageRouter = Router({strict: true , caseSensitive: true , mergeParams: true});
 
 messageRouter.post(
   "/",
@@ -14,5 +14,7 @@ messageRouter.post(
   Valiidation(MV.createMessageSchema),
   MS.createMessage
 );
+messageRouter.get("/",authenticate,MS.getMessages);
+messageRouter.get("/:id", authenticate, MS.getMessageById);
 
 export default messageRouter;

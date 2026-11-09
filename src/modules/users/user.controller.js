@@ -14,8 +14,11 @@ import {
   updateProfileSchema,
 } from "./user.validation.js";
 import { Localmulter } from "../../common/middleware/multer.js";
+import messageRouter from "../messages/message.controller.js";
 
-const userRouter = Router();
+const userRouter = Router({strict: true , caseSensitive: true});
+
+userRouter.use("/:userId/messages",messageRouter)
 
 userRouter.post(
   "/signup",

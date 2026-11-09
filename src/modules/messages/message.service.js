@@ -38,3 +38,25 @@ export const createMessage = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getMessages = async (req, res, next) => {
+    const messages = await dbService.find({
+        model: messagemodel,
+        filter: {
+            userId: req.user._id
+        }
+    })
+
+    return res.status(200).json({ message: "Done", messages })
+};
+export const getMessageById = async (req, res, next) => {
+    const message = await dbService.findOne({
+        model: messagemodel,
+        filter: {
+            _id: req.params.id,
+            userId: req.user._id
+        }
+    })
+
+    return res.status(200).json({ message: "Done", data: message })
+}

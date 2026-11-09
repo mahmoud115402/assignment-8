@@ -9,7 +9,10 @@ const app = express();
 const PORT = 3000;
 
 const bootstrap = async () => {
-  app.use(cors());
+app.set("caseSensitive routing", true);
+app.set("strict routing", true);
+
+  app.use(cors({ origin: "*" }));
   app.use(express.json());
   app.get("/", (req, res) =>
     res.status(200).json({ message: "Hello, World!" }),
