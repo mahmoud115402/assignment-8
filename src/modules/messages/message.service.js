@@ -1,4 +1,6 @@
 import * as dbService from "../../DB/DB.service.js";
+import messagemodel from "../../DB/models/message.model.js";
+import usermodel from "../../DB/models/user.model.js";
 
 export const createMessage = async (req, res, next) => {
   try {
@@ -9,7 +11,7 @@ export const createMessage = async (req, res, next) => {
     }
 
     const userExist = await dbService.findById({
-      model: userModel,
+      model: usermodel,
       id: userId,
     });
 
@@ -23,7 +25,7 @@ export const createMessage = async (req, res, next) => {
     }
 
     const message = await dbService.create({
-      model: messageModel,
+      model: messagemodel,
       data: {
         content,
         attachments: urls,
