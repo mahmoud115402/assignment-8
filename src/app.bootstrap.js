@@ -1,3 +1,5 @@
+import { config } from "dotenv";
+config();
 import express from "express";
 import connectDB from "./DB/connectionDB.js";
 import userRouter from "./modules/users/user.controller.js";
@@ -6,7 +8,7 @@ import connectionRedis from "./DB/service/connection.redis.js";
 import messageRouter from "./modules/messages/message.controller.js";
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT;
 
 const bootstrap = async () => {
 app.set("caseSensitive routing", true);

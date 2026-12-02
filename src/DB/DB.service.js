@@ -2,7 +2,9 @@ export const create = async ({ model, data, options = {} } = {}) => {
   return await model.create([data], options);
 };
 
-export const findOne = async ({ model, filter, options = {} } = {}) => {
+export const findOne = async ({ model, filter, options = {
+  filter
+} } = {}) => {
   return await model.findOne(filter, null, options);
 };
 
